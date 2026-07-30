@@ -1,0 +1,27 @@
+from airflow import DAG
+from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
+
+from datetime import datetime
+
+with DAG(
+    dag_id="data_residency_sim",
+    start_date=datetime(2026,1,1),
+    schedule="@daily",
+    catchup=False
+) as dag:
+
+    process = KubernetesPodOperator(
+        task_id="process_csv",
+
+        name="csv-worker",
+
+        namespace="airflow",
+
+        image="ghcr.io/bobieaditya31/dataextract:1.0",
+
+        image_pull_secrets=[
+            {"name":"ghcr-secret"}
+        ],
+
+        get_logs=True
+    )

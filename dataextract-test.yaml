@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dataextract-test
+  namespace: airflow
+spec:
+  restartPolicy: Never
+
+  imagePullSecrets:
+    - name: ghcr-secret
+
+  containers:
+    - name: worker
+      image: ghcr.io/bobieaditya31/dataextract:1.0
+      imagePullPolicy: Always
+
+      volumeMounts:
+        - name: secret-volume
+          mountPath: /secrets
+          readOnly: true
+
+        - name: input-volume
+          mountPath: /data
+          readOnly: true
+
+        - name: output-volume
+          mountPath: /output
+
+  volumes:
+    - name: secret-volume
+      secret:
+        secretName: data-secret
+
+    - name: input-volume
+      configMap:
+        name: employee-csv
+
+    - name: output-volume
+      emptyDir: {}
